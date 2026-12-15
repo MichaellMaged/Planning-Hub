@@ -155,6 +155,11 @@ tr:hover td{background:var(--s2);}
 
 #quizRoot,#cardsRoot,#statsRoot{max-width:720px;margin:0 auto}
 @media(max-width:820px){.disc{font-size:10.5px;padding:6px 10px}}
+
+.tpwrap{display:flex;gap:6px;align-items:stretch;margin-bottom:7px}.tpwrap .tp{flex:1;margin-bottom:0}
+.tpreset{flex:0 0 52px;border:1px solid var(--border2);border-radius:12px;background:var(--s1);color:var(--muted);font-weight:800;font-size:15px;cursor:pointer}
+.tpreset.arm{background:#ef4444;border-color:#ef4444;color:#fff;font-size:11px}
+.arow .btn{min-width:0}
 </style>
 </head>
 <body>
@@ -269,7 +274,7 @@ tr:hover td{background:var(--s2);}
 <div class="qa-num" style="background:rgba(52,211,153,.15);color:var(--a3)">4</div>
 <div style="flex:1"><div class="qa-q">What is the difference between Total Float and Free Float?</div><div class="qa-tags"><span class="tag tag-basic">Basic</span></div></div>
 <span class="qa-arr">▼</span></div>
-<div class="qa-body"><b>Total Float (TF):</b> Time an activity can be delayed without delaying project completion. TF = LS–ES or LF–EF.<br><b>Free Float (FF):</b> Time an activity can be delayed without affecting the Early Start of its successor. FF ≤ TF always.<br><b>Who owns float?</b> (1) Contractor — traditional UK view; (2) Client — if programme is contractual document; (3) Project — project owns it (an argument in the SCL guidance on Core Principle 8 — the Protocol notes the contract wording decides whether total float is available to the Employer)</div></div>
+<div class="qa-body"><b>Total Float (TF):</b> Time an activity can be delayed without delaying project completion. TF = LS–ES or LF–EF.<br><b>Free Float (FF):</b> Time an activity can be delayed without affecting the Early Start of its successor. FF ≤ TF always.<br><b>Who owns float?</b> (1) Contractor — traditional UK view; (2) Client — if programme is contractual document; (3) Project — the project owns it. SCL discusses float under Core Principle 8 but notes that the contract wording decides whether total float is available to the Employer.</div></div>
 <div class="qa" data-qid="5" data-tags="basic">
 <div class="qa-hd" onclick="toggleQA(this)">
 <div class="qa-num" style="background:rgba(52,211,153,.15);color:var(--a3)">5</div>
@@ -667,7 +672,7 @@ tr:hover td{background:var(--s2);}
 <div class="qa-num" style="background:rgba(244,114,182,.15);color:var(--a4)">70</div>
 <div style="flex:1"><div class="qa-q">How do you submit an EOT Claim? (8 elements)</div><div class="qa-tags"><span class="tag tag-adv">Advanced</span><span class="tag" style="background:rgba(248,113,113,.12);color:var(--a7);border:1px solid rgba(248,113,113,.2)">Delay</span></div></div>
 <span class="qa-arr">▼</span></div>
-<div class="qa-body"><ol><li><b>Contract Particulars:</b> Project details, relevant clauses (FIDIC 20.1 — 28-day notice)</li><li><b>Event Narrative:</b> Description, cause, when contractor became aware</li><li><b>Delay Analysis Report:</b> Method used (TIA preferred), CP impact demonstration</li><li><b>Contemporary Records:</b> Correspondence, site instructions, change requests, MoMs, photos</li><li><b>Impacted Programme:</b> P6 showing before/after event impact</li><li><b>Prolongation Costs:</b> Time-related costs during delay period (if ERE)</li><li><b>Revised Completion Date:</b> New proposed contractual end date</li><li><b>Conclusion:</b> Summary of entitlement and requested EOT in calendar days</li></ol>⚠️ FIDIC Cl. 20.1: Notice MUST be given within <b>28 days</b> of becoming aware — missing this may forfeit entitlement.</div></div>
+<div class="qa-body"><ol><li><b>Contract Particulars:</b> Project details, relevant clauses (FIDIC 20.1 — 28-day notice)</li><li><b>Event Narrative:</b> Description, cause, when contractor became aware</li><li><b>Delay Analysis Report:</b> Method chosen to suit the contract and data (for example TIA or windows), CP impact demonstration</li><li><b>Contemporary Records:</b> Correspondence, site instructions, change requests, MoMs, photos</li><li><b>Impacted Programme:</b> P6 showing before/after event impact</li><li><b>Prolongation Costs:</b> Time-related costs during delay period (if ERE)</li><li><b>Revised Completion Date:</b> New proposed contractual end date</li><li><b>Conclusion:</b> Summary of entitlement and requested EOT in calendar days</li></ol>⚠️ FIDIC Cl. 20.1: Notice MUST be given within <b>28 days</b> of becoming aware — missing this may forfeit entitlement.</div></div>
 
 <div class="qa" data-qid="71" data-tags="adv delay">
 <div class="qa-hd" onclick="toggleQA(this)">
@@ -913,7 +918,7 @@ tr:hover td{background:var(--s2);}
 <span class="qa-arr">▼</span></div>
 <div class="qa-body"><ul>
 <li><b>EPC:</b> Engineering, Procurement and Construction — a contract/delivery model where the contractor is responsible for all three phases. Also called Turnkey or Design-Build.</li>
-<li><b>TIA:</b> Time Impact Analysis — the preferred forensic delay analysis method (SCL Protocol). A prospective-retrospective method that quantifies the impact of a delay event on the critical path using contemporaneous schedule snapshots.</li>
+<li><b>TIA:</b> Time Impact Analysis — inserts a delay fragnet into the contemporaneous schedule update immediately before the event and measures the effect on completion. Widely used for contemporaneous assessment; the SCL 2nd Edition lists it among six methods without declaring one preferred for time-distant analysis.</li>
 <li><b>EOT:</b> Extension of Time — a formal claim by the contractor for additional time to complete the works, arising from an Employer Risk Event (ERE). Governed by FIDIC Cl. 20.1 (28-day notice requirement).</li>
 </ul>
 <p>Other common acronyms: <b>LAD</b> = Liquidated and Ascertained Damages | <b>SCL</b> = Society of Construction Law | <b>FIDIC</b> = Fédération Internationale Des Ingénieurs-Conseils | <b>NTP</b> = Notice to Proceed | <b>TOC/PAC</b> = Taking Over Certificate / Provisional Acceptance Certificate</p></div></div>
@@ -2123,7 +2128,7 @@ Site engineer enters daily progress in Power App (mobile) → data saved to Shar
 <div class="acc-body"><ol style="padding-left:18px">
 <li><b>Contract Particulars:</b> Project details, relevant clauses (FIDIC 20.1)</li>
 <li><b>Event Narrative:</b> What happened, when, root cause</li>
-<li><b>Delay Analysis Report:</b> Method used (TIA preferred), impact demonstration</li>
+<li><b>Delay Analysis Report:</b> Method chosen to suit the contract and data (for example TIA or windows), impact demonstration</li>
 <li><b>Contemporary Records:</b> Letters, RFIs, Site Instructions, photographs, MoMs</li>
 <li><b>Impacted Programme:</b> P6 export showing CP before/after event</li>
 <li><b>Prolongation Cost Schedule:</b> Time-related costs during the EOT period</li>
@@ -2698,9 +2703,12 @@ function $(id){return document.getElementById(id)}
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a}
 function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(function(){t.style.display='none'},1800)}
-var Q=null, BACK=false, LAST='qa', CARDS=null, FC={f:'all',deck:[],i:0,flip:false}, resetArm=false;
+var Q=null, BACK=false, LAST='qa', CARDS=null, FC={f:'all',deck:[],i:0,flip:false}, ARM={};
 var APPVIEWS=['quiz','cards','stats'];
 
+function armed(k){return !!ARM[k]}
+function arm(k){ARM[k]=1;clearTimeout(arm['t'+k]);arm['t'+k]=setTimeout(function(){delete ARM[k];refresh()},4000)}
+function refresh(){var on=document.querySelector('.section.on');if(!on)return;if(on.id==='tab-quiz')renderQuiz();else if(on.id==='tab-stats')renderStats();else if(on.id==='tab-cards')renderCards()}
 /* ---------- navigation ---------- */
 window.showTab=function(id){
   var el=$('tab-'+id); if(!el)return;
@@ -2753,7 +2761,7 @@ function startQuiz(mode,key){
   else if(mode==='unseen')L=shuffle(BANK.filter(function(q){return !S.s[q.id]})).slice(0,15);
   else if(mode==='bm')L=BANK.filter(function(q){return S.bm[q.id]});
   else if(mode==='topic')L=shuffle(BANK.filter(function(q){return q.t===key})).slice(0,15);
-  else if(mode==='retry')L=key;
+  else if(mode==='retry'||mode==='retake')L=key;
   if(!L.length){toast('No questions in this set yet');return}
   Q={mode:mode,key:key,list:shuffle(L),i:0,score:0,miss:[],done:false,ans:null,opts:null};
   renderQuiz();
@@ -2779,9 +2787,10 @@ function renderHome(root){
     groups[g].forEach(function(t){
       var qs=BANK.filter(function(q){return q.t===t[0]}),seen=0,c=0,n=0;
       qs.forEach(function(q){var s=S.s[q.id];if(s){seen++;c+=s.c;n+=s.n}});
-      h+='<button class="tp" onclick="PEAPP.start(\'topic\',\''+t[0]+'\')"><div class="tpr"><span>'+esc(t[1])+'</span><span>'+seen+'/'+qs.length+(n?' · '+Math.round(100*c/n)+'%':'')+'</span></div><div class="mini"><i style="width:'+(qs.length?100*seen/qs.length:0)+'%"></i></div></button>';
+      h+='<div class="tpwrap"><button class="tp" onclick="PEAPP.start(\'topic\',\''+t[0]+'\')"><div class="tpr"><span>'+esc(t[1])+'</span><span>'+seen+'/'+qs.length+(n?' · '+Math.round(100*c/n)+'%':'')+'</span></div><div class="mini"><i style="width:'+(qs.length?100*seen/qs.length:0)+'%"></i></div></button>'+(seen?'<button class="tpreset'+(armed('t'+t[0])?' arm':'')+'" onclick="PEAPP.rt(\''+t[0]+'\')">'+(armed('t'+t[0])?'Sure?':'↺')+'</button>':'')+'</div>';
     });
   });
+  h+='<div class="qh">Reset</div><div class="arow"><button class="btn dng" onclick="PEAPP.rq()">'+(armed('q')?'Tap again to erase quiz results':'🔄 Reset all quiz results')+'</button></div><p class="mini-h">Clears your answers, accuracy and weak-spot tracking so you can start the quizzes fresh. Flashcards and saved questions are kept. Use ↺ on a topic to reset just that topic.</p>';
   h+='<p class="mini-h" style="margin-top:14px">Tip: on your phone use “Add to Home Screen” to open this like an app. Progress is saved on this device.</p>';
   root.innerHTML=h;
 }
@@ -2796,7 +2805,7 @@ function renderQ(root){
     var ok=Q.opts[Q.ans].c;
     h+='<div class="expl"><b>'+(ok?'✅ Correct':'❌ Not quite')+'</b> — '+esc(q.x)+'</div><div class="arow"><button class="btn" onclick="PEAPP.bm()">'+(S.bm[q.id]?'🔖 Saved':'🔖 Save')+'</button><button class="btn" onclick="PEAPP.notes()">📖 Notes</button><button class="btn pri" onclick="PEAPP.next()">'+(Q.i+1<Q.list.length?'Next ▶':'Finish ✔')+'</button></div>';
   }
-  h+='<div class="arow" style="margin-top:14px"><button class="btn" onclick="PEAPP.quit()">✖ Quit session</button></div>';
+  h+='<div class="arow" style="margin-top:14px"><button class="btn" onclick="PEAPP.restart()">↻ Restart set</button><button class="btn" onclick="PEAPP.quit()">✖ Quit session</button></div>';
   root.innerHTML=h;
 }
 function answer(i){
@@ -2817,8 +2826,8 @@ function renderResult(root){
   if(Q.miss.length){
     h+='<div class="qh">Missed ('+Q.miss.length+')</div>';
     Q.miss.forEach(function(q,i){h+='<div class="expl"><b>'+esc(q.q)+'</b><br>✔ '+esc(q.a[0])+'<br><span class="mini-h">'+esc(q.x)+'</span><div class="arow"><button class="btn" onclick="PEAPP.open(\''+q.r+'\')">📖 Read the notes</button></div></div>';});
-    h+='<div class="arow"><button class="btn pri" onclick="PEAPP.retry()">🔁 Retry missed</button><button class="btn" onclick="PEAPP.quit()">Home</button></div>';
-  } else h+='<div class="arow"><button class="btn pri" onclick="PEAPP.quit()">Home</button></div>';
+    h+='<div class="arow"><button class="btn pri" onclick="PEAPP.retry()">🔁 Retry missed</button><button class="btn" onclick="PEAPP.retake()">🔄 Retake set</button><button class="btn" onclick="PEAPP.quit()">Home</button></div>';
+  } else h+='<div class="arow"><button class="btn pri" onclick="PEAPP.retake()">🔄 Retake set</button><button class="btn" onclick="PEAPP.quit()">Home</button></div>';
   root.innerHTML=h;
 }
 
@@ -2867,7 +2876,7 @@ function renderStats(){
     h+='<div class="tp" style="cursor:default"><div class="tpr"><span>'+esc(t[1])+'</span><span>'+(n?acc+'% · ':'')+seen+'/'+qs.length+'</span></div><div class="mini"><i style="width:'+(n?acc:0)+'%;background:'+(acc>=80?'#22c55e':acc>=60?'#facc15':'#ef4444')+'"></i></div></div>';
   });
   if(S.h.length){h+='<div class="qh">Recent sessions</div>';S.h.slice(0,8).forEach(function(x){var d=new Date(x.ts);h+='<div class="tp" style="cursor:default"><div class="tpr"><span>'+esc(x.m==='topic'?(TL[x.k]||'Topic'):x.m)+'</span><span>'+x.s+'/'+x.n+' · '+d.toLocaleDateString()+'</span></div></div>'})}
-  h+='<div class="arow" style="margin-top:16px"><button class="btn dng" onclick="PEAPP.reset()">'+(resetArm?'Tap again to erase all progress':'Reset progress')+'</button></div>';
+  h+='<div class="qh">Reset</div><div class="arow"><button class="btn dng" onclick="PEAPP.rq()">'+(armed('q')?'Tap again to confirm':'🔄 Quiz results')+'</button><button class="btn dng" onclick="PEAPP.rc()">'+(armed('c')?'Tap again to confirm':'🃏 Flashcards')+'</button></div><div class="arow"><button class="btn dng" onclick="PEAPP.ra()">'+(armed('a')?'Tap again to erase everything':'⚠️ Reset everything (incl. saved questions)')+'</button></div>';
   root.innerHTML=h;
 }
 
@@ -2886,7 +2895,12 @@ window.PEAPP={
   fprev:function(){if(FC.deck.length){FC.i=(FC.i-1+FC.deck.length)%FC.deck.length;FC.flip=false;renderCards()}},
   fmark:function(v){var c=FC.deck[FC.i];if(!c)return;S.c[c.id]=v;save();if(FC.f==='new'||FC.f==='review'||FC.f==='known'){buildDeck(false);if(FC.i>=FC.deck.length)FC.i=0}else{FC.i=(FC.i+1)%FC.deck.length}FC.flip=false;renderCards()},
   fopen:function(){var c=FC.deck[FC.i];if(c){BACK=false;openRef('qa:'+c.id)}},
-  reset:function(){if(!resetArm){resetArm=true;renderStats();setTimeout(function(){resetArm=false},4000);return}S={s:{},c:{},bm:{},h:[]};save();resetArm=false;FC.init=false;Q=null;toast('Progress erased');renderStats()}
+  rq:function(){if(!armed('q')){arm('q');refresh();return}delete ARM.q;S.s={};S.h=[];Q=null;save();toast('Quiz results reset');refresh()},
+  rt:function(k){var a='t'+k;if(!armed(a)){arm(a);refresh();return}delete ARM[a];BANK.forEach(function(q){if(q.t===k)delete S.s[q.id]});save();toast('Topic reset');refresh()},
+  rc:function(){if(!armed('c')){arm('c');refresh();return}delete ARM.c;S.c={};FC.init=false;FC.deck=[];FC.i=0;FC.flip=false;save();toast('Flashcards reset');refresh()},
+  ra:function(){if(!armed('a')){arm('a');refresh();return}delete ARM.a;S={s:{},c:{},bm:{},h:[]};save();FC.init=false;FC.deck=[];Q=null;toast('Everything reset');refresh()},
+  restart:function(){Q.list=shuffle(Q.list);Q.i=0;Q.score=0;Q.miss=[];Q.done=false;Q.ans=null;Q.opts=null;renderQuiz();window.scrollTo(0,0)},
+  retake:function(){startQuiz('retake',Q.list)}
 };
 $('backq').onclick=function(){BACK=false;$('backq').style.display='none';showTab('quiz')};
 document.querySelectorAll('.bnav button').forEach(function(b){b.onclick=function(){goView(b.getAttribute('data-v'))}});
