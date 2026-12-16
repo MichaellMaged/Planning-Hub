@@ -2935,7 +2935,7 @@ function buildDrawer(){
   document.querySelectorAll('.nav-tab').forEach(function(b){
     var m=(b.getAttribute('onclick')||'').match(/'([a-z0-9]+)'/);if(m)DLAB[m[1]]=b.textContent.trim();
   });
-  var h='<div class="dr-top"><div class="dr-logo">🎯</div><div><b>Planning Engineer Prep</b><small>Interview revision</small></div></div>',n=0;
+  var h='<div class="dr-top"><div class="dr-logo">🎯</div><div><b>Planning Engineer Prep</b><small>Interview Revision</small></div></div>',n=0;
   GROUPS.forEach(function(g){
     h+='<div class="dr-grp">'+g[0]+'</div>';
     g[1].forEach(function(id){
