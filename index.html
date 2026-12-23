@@ -182,6 +182,8 @@ tr:hover td{background:var(--s2);}
 
 
 
+
+
 <style id="app2">/* ===== APP2 : themes, drawer, liquid-glass nav, animations, charts ===== */
 :root{--glass:rgba(22,32,52,.55);--glass-br:rgba(255,255,255,.14);--glass-hi:rgba(255,255,255,.28);--lens:rgba(56,189,248,.22);--ok:#22c55e;--bad:#ef4444;--hdrbg:rgba(4,8,15,.72);--shadow:0 10px 30px rgba(0,0,0,.45)}
 @media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--glass:rgba(255,255,255,.55);--glass-br:rgba(255,255,255,.7);--glass-hi:rgba(255,255,255,.95);--lens:rgba(2,132,199,.16);--hdrbg:rgba(238,242,247,.78);--shadow:0 10px 30px rgba(30,60,100,.18);color-scheme:light}}
@@ -537,6 +539,27 @@ body.nav-hide .mk-wrap{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
 .mk-toast.on{opacity:1;pointer-events:auto;transform:translate(-50%,0)}
 .mk-toast button{border:0;border-radius:14px;padding:6px 14px;background:linear-gradient(135deg,var(--a1),var(--a5));color:#fff;font-weight:800;cursor:pointer}
 @media(min-width:1024px){.mk-toast{bottom:28px}}
+
+.mk-go{width:100%;margin:0 0 6px;padding:11px;border-radius:14px;border:0;background:linear-gradient(135deg,var(--a1),var(--a5));color:#fff;font-weight:800;font-size:13px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 16px rgba(56,189,248,.25)}
+.mk-go:active{transform:scale(.97)}
+.mk-tg{display:flex;width:100%;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px;padding:8px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.10);color:var(--head);font-weight:700;font-size:12.5px;cursor:pointer}
+.mk-tg i{width:38px;height:22px;border-radius:12px;background:rgba(255,255,255,.22);position:relative;transition:background .25s}
+.mk-tg i::after{content:"";position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.35);transition:transform .25s cubic-bezier(.34,1.5,.5,1)}
+.mk-tg.on i{background:var(--a3)}.mk-tg.on i::after{transform:translateX(16px)}
+
+.mk-panel{padding:10px 12px;width:min(88vw,292px)}
+.mk-hd{margin-bottom:8px}
+.mk-hd button{width:28px;height:28px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:var(--head);cursor:pointer;font-weight:800}
+.mk-hd button.on{background:var(--a1);color:#fff}
+.mk-c{width:28px;height:28px}.mk-e{width:30px;height:30px}.mk-sw{gap:7px}
+.mk-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:9px}
+.mk-row .mk-tg,.mk-row .mk-go{margin:0;padding:8px 10px;font-size:11.5px;width:auto}
+.mk-row .mk-tg{flex-direction:row;gap:6px}
+.mk-row .mk-tg i{width:32px;height:19px;flex:0 0 32px}
+.mk-row .mk-tg i::after{width:15px;height:15px}
+.mk-row .mk-tg.on i::after{transform:translateX(13px)}
+.mk-hint{margin:8px 2px 2px}
+.mk-clr{margin-top:8px}
 </style>
 </head>
 <body>
@@ -3443,8 +3466,9 @@ var sub=document.querySelector('.hdr-left p');if(sub&&DLAB.qa)sub.textContent=DL
 var HLKEY='peapp_hl',HLCOL='peapp_hl_col';
 var HLC={y:'#fde047',g:'#86efac',p:'#f9a8d4',b:'#7dd3fc',o:'#fdba74',v:'#c4b5fd'};
 var HLN={y:'Yellow',g:'Green',p:'Pink',b:'Blue',o:'Orange',v:'Purple'};
-var HS={on:false,col:'y',erase:false};
+var HS={on:false,col:'y',erase:false,tap:false,more:false};
 try{var sc=localStorage.getItem(HLCOL);if(sc&&HLC[sc])HS.col=sc}catch(e){}
+var HLTAP='peapp_hl_tap';
 var NOLEARN=['tab-quiz','tab-cards','tab-stats'];
 function hh(s){var h=5381;s=(s||'').replace(/\s+/g,' ').trim().slice(0,40);for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)}
 function learnSecs(){return [].slice.call(document.querySelectorAll('.section')).filter(function(s){return NOLEARN.indexOf(s.id)<0})}
@@ -3574,23 +3598,60 @@ function clearAll(){
   unwrapIn(document.body);hlSave();hlRefresh();undoToast('Cleared all '+n+' marks',snap);
 }
 /* selection handling */
-var lastR=null,lastT=0,selT=0,touchy=false;
+var lastR=null,lastT=0,selT=0,touchy=false,mDown=false;
 try{touchy=('ontouchstart' in window)&&matchMedia('(pointer:coarse)').matches}catch(e){}
+try{var st=localStorage.getItem(HLTAP);HS.tap=st===null?touchy:st==='1'}catch(e){HS.tap=touchy}
 document.addEventListener('pointerdown',function(e){touchy=e.pointerType==='touch'||e.pointerType==='pen'},true);
+document.addEventListener('mousedown',function(){mDown=true},true);
 document.addEventListener('selectionchange',function(){
   if(!HS.on)return;
   var r=curRange();if(r){lastR=r.cloneRange();lastT=Date.now()}
-  clearTimeout(selT);if(!r||!touchy)return;
-  selT=setTimeout(function(){var r2=curRange();if(r2)doApply(r2,HS.erase?null:HS.col)},900);
+  clearTimeout(selT);if(!r||mDown)return;
+  selT=setTimeout(function(){var r2=curRange();if(r2)doApply(r2,HS.erase?null:HS.col)},touchy?800:500);
 });
 document.addEventListener('mouseup',function(){
+  mDown=false;
   if(!HS.on||touchy)return;
   setTimeout(function(){var r=curRange();if(r)doApply(r,HS.erase?null:HS.col)},0);
-});
+},true);
+/* tap a sentence to mark it */
+function caretAt(x,y){
+  var r=null;
+  if(document.caretRangeFromPoint)r=document.caretRangeFromPoint(x,y);
+  else if(document.caretPositionFromPoint){var q=document.caretPositionFromPoint(x,y);if(q){r=document.createRange();r.setStart(q.offsetNode,q.offset);r.collapse(true)}}
+  return r;
+}
+function tapMark(e){
+  var t=e.target;
+  if(!t||!t.closest||t.closest('button,a,input,select,textarea,.acc-hd,.qa-hd,.mk-wrap,.mk-toast,#drawer,.bnav,.segnav,.filter-row,.search-bar'))return false;
+  var sel=window.getSelection();if(sel&&!sel.isCollapsed)return false;
+  var sec=t.closest('.section');if(!sec||NOLEARN.indexOf(sec.id)>-1||!sec.classList.contains('on'))return false;
+  var cr=caretAt(e.clientX,e.clientY);if(!cr)return false;
+  var node=cr.startContainer,o=cr.startOffset;
+  if(node.nodeType!==3||!okNode(node)||!node.parentElement.closest('[data-hk]'))return false;
+  var tx=node.nodeValue,pos=Math.min(Math.max(o,0),tx.length-1);
+  try{var rr=document.createRange();rr.setStart(node,pos);rr.setEnd(node,pos+1);var b=rr.getBoundingClientRect();
+    if(e.clientX<b.left-28||e.clientX>b.right+28||e.clientY<b.top-10||e.clientY>b.bottom+10)return false}catch(x){return false}
+  var par=node.parentNode,inMark=par.nodeName==='MARK'&&par.classList.contains('hl');
+  if(inMark){
+    var oc=par.getAttribute('data-c');
+    paint(node,0,tx.length,oc===HS.col?null:HS.col);
+  } else {
+    var bounds=[0],re=/[.!?;]\s+/g,m;while((m=re.exec(tx)))bounds.push(m.index+m[0].length);bounds.push(tx.length);
+    var s=0,en=tx.length;
+    for(var i=0;i<bounds.length-1;i++){if(pos>=bounds[i]&&pos<bounds[i+1]){s=bounds[i];en=bounds[i+1];break}}
+    while(en>s&&/\s/.test(tx.charAt(en-1)))en--;
+    while(s<en&&/\s/.test(tx.charAt(s)))s++;
+    if(en<=s)return false;
+    paint(node,s,en,HS.col);
+  }
+  hlSave();hlRefresh();vib(10);return true;
+}
 document.addEventListener('click',function(e){
   var t=e.target;if(!t||!t.closest)return;
   var m=t.closest('mark.hl');
   if(HS.on&&HS.erase&&m){e.preventDefault();e.stopPropagation();var p=m.parentNode;p.replaceChild(document.createTextNode(m.textContent),m);p.normalize&&p.normalize();hlSave();hlRefresh();vib(8);return}
+  if(HS.on&&!HS.erase&&HS.tap&&tapMark(e)){e.preventDefault();e.stopPropagation();return}
   var ca=t.closest('.hlclr');
   if(ca){e.preventDefault();e.stopPropagation();var area=ca.parentElement,h=area.querySelector('.acc-hd,.qa-q');clearIn(area,'this area');return}
   var cs=t.closest('.hlclr-seg');
@@ -3607,12 +3668,15 @@ function buildMk(){
   $('mkPanel').addEventListener('click',function(e){
     var b=e.target.closest('[data-a]');if(!b)return;var a=b.getAttribute('data-a');
     if(a==='close'){HS.on=false;syncMk();return}
+    if(a==='more'){HS.more=!HS.more;renderPanel();return}
     if(a.indexOf('c:')===0){
       HS.col=a.slice(2);HS.erase=false;try{localStorage.setItem(HLCOL,HS.col)}catch(x){}
       if(lastR&&Date.now()-lastT<8000&&lastR.commonAncestorContainer.isConnected)doApply(lastR,HS.col);
       syncMk();return;
     }
     if(a==='erase'){HS.erase=true;syncMk();return}
+    if(a==='tap'){HS.tap=!HS.tap;try{localStorage.setItem(HLTAP,HS.tap?'1':'0')}catch(x){}syncMk();return}
+    if(a==='mark'){var rr=curRange()||((lastR&&Date.now()-lastT<20000&&lastR.commonAncestorContainer.isConnected)?lastR:null);if(rr)doApply(rr,HS.col);else toast('Select some text first, or tap a sentence');return}
     var sec=curSec();if(!sec)return;
     if(a==='seg'){var seg=sec.querySelector('.seg.on');if(seg)clearIn(seg,'this sub-tab')}
     else if(a==='tab')clearIn(sec,'this tab');
@@ -3623,13 +3687,16 @@ function buildMk(){
 }
 function renderPanel(){
   var sec=curSec(),nTab=sec?sec.querySelectorAll('mark.hl').length:0,seg=sec&&sec.querySelector('.seg.on'),nSeg=seg?seg.querySelectorAll('mark.hl').length:0,nAll=document.querySelectorAll('.section mark.hl').length;
-  var h='<div class="mk-hd"><b>Marker</b><span>'+(HS.erase?'Eraser':HLN[HS.col])+'</span><button type="button" data-a="close" aria-label="Close">✕</button></div><div class="mk-sw">';
+  var h='<div class="mk-hd"><b>Marker</b><span>'+(HS.erase?'Eraser':HLN[HS.col])+'</span><button type="button" data-a="more" class="'+(HS.more?'on':'')+'" aria-label="Clear options">⋯</button><button type="button" data-a="close" aria-label="Close">✕</button></div><div class="mk-sw">';
   Object.keys(HLC).forEach(function(k){h+='<button type="button" data-a="c:'+k+'" class="mk-c'+(!HS.erase&&HS.col===k?' on':'')+'" style="--c:'+HLC[k]+'" aria-label="'+HLN[k]+'"></button>'});
   h+='<button type="button" data-a="erase" class="mk-e'+(HS.erase?' on':'')+'" aria-label="Eraser">'+ERASER+'</button></div>';
-  h+='<p class="mk-hint">'+(HS.erase?'Tap a mark to remove it, or select text to unmark it.':'Select text to mark it in '+HLN[HS.col].toLowerCase()+'. Pick another colour any time.')+'</p>';
-  h+='<div class="mk-clr">';
-  if(seg)h+='<button type="button" data-a="seg"'+(nSeg?'':' disabled')+'>🧽 Clear this sub-tab<em>'+nSeg+'</em></button>';
-  h+='<button type="button" data-a="tab"'+(nTab?'':' disabled')+'>🧽 Clear this tab<em>'+nTab+'</em></button><button type="button" class="dng" data-a="all"'+(nAll?'':' disabled')+'>🗑 Clear all marks<em>'+nAll+'</em></button></div><p class="mk-hint sm">Tip: a 🧽 button appears on any section that has marks, to clear just that area.</p>';
+  if(HS.erase)h+='<p class="mk-hint">Tap a mark to remove it, or select text to unmark it.</p>';
+  else h+='<div class="mk-row"><button type="button" class="mk-tg'+(HS.tap?' on':'')+'" data-a="tap"><span>Tap sentence</span><i></i></button><button type="button" class="mk-go" data-a="mark">✔ Mark selection</button></div><p class="mk-hint sm">'+(HS.tap?'Tap a sentence to mark it, tap again to unmark. For exact words: long-press, drag, then press Mark selection.':'Select text, then press Mark selection.')+'</p>';
+  if(HS.more){
+    h+='<div class="mk-clr">';
+    if(seg)h+='<button type="button" data-a="seg"'+(nSeg?'':' disabled')+'>🧽 Clear this sub-tab<em>'+nSeg+'</em></button>';
+    h+='<button type="button" data-a="tab"'+(nTab?'':' disabled')+'>🧽 Clear this tab<em>'+nTab+'</em></button><button type="button" class="dng" data-a="all"'+(nAll?'':' disabled')+'>🗑 Clear all marks<em>'+nAll+'</em></button></div><p class="mk-hint sm">Tip: a 🧽 button appears on any section that has marks, to clear just that area.</p>';
+  }
   $('mkPanel').innerHTML=h;
 }
 function syncMk(){
