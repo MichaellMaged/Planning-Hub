@@ -184,6 +184,7 @@ tr:hover td{background:var(--s2);}
 
 
 
+
 <style id="app2">/* ===== APP2 : themes, drawer, liquid-glass nav, animations, charts ===== */
 :root{--glass:rgba(22,32,52,.55);--glass-br:rgba(255,255,255,.14);--glass-hi:rgba(255,255,255,.28);--lens:rgba(56,189,248,.22);--ok:#22c55e;--bad:#ef4444;--hdrbg:rgba(4,8,15,.72);--shadow:0 10px 30px rgba(0,0,0,.45)}
 @media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--glass:rgba(255,255,255,.55);--glass-br:rgba(255,255,255,.7);--glass-hi:rgba(255,255,255,.95);--lens:rgba(2,132,199,.16);--hdrbg:rgba(238,242,247,.78);--shadow:0 10px 30px rgba(30,60,100,.18);color-scheme:light}}
@@ -3466,8 +3467,8 @@ var sub=document.querySelector('.hdr-left p');if(sub&&DLAB.qa)sub.textContent=DL
 var HLKEY='peapp_hl',HLCOL='peapp_hl_col';
 var HLC={y:'#fde047',g:'#86efac',p:'#f9a8d4',b:'#7dd3fc',o:'#fdba74',v:'#c4b5fd'};
 var HLN={y:'Yellow',g:'Green',p:'Pink',b:'Blue',o:'Orange',v:'Purple'};
-var HS={on:false,col:'y',erase:false,tap:false,more:false};
-try{var sc=localStorage.getItem(HLCOL);if(sc&&HLC[sc])HS.col=sc}catch(e){}
+var HS={on:false,col:null,erase:false,tap:false,more:false};
+function act(){return !!(HS.erase||HS.col)}
 var HLTAP='peapp_hl_tap';
 var NOLEARN=['tab-quiz','tab-cards','tab-stats'];
 function hh(s){var h=5381;s=(s||'').replace(/\s+/g,' ').trim().slice(0,40);for(var i=0;i<s.length;i++)h=((h<<5)+h+s.charCodeAt(i))|0;return (h>>>0).toString(36)}
@@ -3604,14 +3605,14 @@ try{var st=localStorage.getItem(HLTAP);HS.tap=st===null?touchy:st==='1'}catch(e)
 document.addEventListener('pointerdown',function(e){touchy=e.pointerType==='touch'||e.pointerType==='pen'},true);
 document.addEventListener('mousedown',function(){mDown=true},true);
 document.addEventListener('selectionchange',function(){
-  if(!HS.on)return;
+  if(!act())return;
   var r=curRange();if(r){lastR=r.cloneRange();lastT=Date.now()}
   clearTimeout(selT);if(!r||mDown)return;
   selT=setTimeout(function(){var r2=curRange();if(r2)doApply(r2,HS.erase?null:HS.col)},touchy?800:500);
 });
 document.addEventListener('mouseup',function(){
   mDown=false;
-  if(!HS.on||touchy)return;
+  if(!act()||touchy)return;
   setTimeout(function(){var r=curRange();if(r)doApply(r,HS.erase?null:HS.col)},0);
 },true);
 /* tap a sentence to mark it */
@@ -3650,8 +3651,8 @@ function tapMark(e){
 document.addEventListener('click',function(e){
   var t=e.target;if(!t||!t.closest)return;
   var m=t.closest('mark.hl');
-  if(HS.on&&HS.erase&&m){e.preventDefault();e.stopPropagation();var p=m.parentNode;p.replaceChild(document.createTextNode(m.textContent),m);p.normalize&&p.normalize();hlSave();hlRefresh();vib(8);return}
-  if(HS.on&&!HS.erase&&HS.tap&&tapMark(e)){e.preventDefault();e.stopPropagation();return}
+  if(HS.erase&&m){e.preventDefault();e.stopPropagation();var p=m.parentNode;p.replaceChild(document.createTextNode(m.textContent),m);p.normalize&&p.normalize();hlSave();hlRefresh();vib(8);return}
+  if(HS.col&&!HS.erase&&HS.tap&&tapMark(e)){e.preventDefault();e.stopPropagation();return}
   var ca=t.closest('.hlclr');
   if(ca){e.preventDefault();e.stopPropagation();var area=ca.parentElement,h=area.querySelector('.acc-hd,.qa-q');clearIn(area,'this area');return}
   var cs=t.closest('.hlclr-seg');
@@ -3670,13 +3671,13 @@ function buildMk(){
     if(a==='close'){HS.on=false;syncMk();return}
     if(a==='more'){HS.more=!HS.more;renderPanel();return}
     if(a.indexOf('c:')===0){
-      HS.col=a.slice(2);HS.erase=false;try{localStorage.setItem(HLCOL,HS.col)}catch(x){}
+      var k=a.slice(2);if(HS.col===k&&!HS.erase){HS.col=null;syncMk();return}HS.col=k;HS.erase=false;
       if(lastR&&Date.now()-lastT<8000&&lastR.commonAncestorContainer.isConnected)doApply(lastR,HS.col);
       syncMk();return;
     }
-    if(a==='erase'){HS.erase=true;syncMk();return}
+    if(a==='erase'){HS.erase=!HS.erase;if(HS.erase)HS.col=null;syncMk();return}
     if(a==='tap'){HS.tap=!HS.tap;try{localStorage.setItem(HLTAP,HS.tap?'1':'0')}catch(x){}syncMk();return}
-    if(a==='mark'){var rr=curRange()||((lastR&&Date.now()-lastT<20000&&lastR.commonAncestorContainer.isConnected)?lastR:null);if(rr)doApply(rr,HS.col);else toast('Select some text first, or tap a sentence');return}
+    if(a==='mark'){var rr=curRange()||((lastR&&Date.now()-lastT<20000&&lastR.commonAncestorContainer.isConnected)?lastR:null);if(!HS.col){toast('Pick a colour first');return}if(rr)doApply(rr,HS.col);else toast('Select some text first, or tap a sentence');return}
     var sec=curSec();if(!sec)return;
     if(a==='seg'){var seg=sec.querySelector('.seg.on');if(seg)clearIn(seg,'this sub-tab')}
     else if(a==='tab')clearIn(sec,'this tab');
@@ -3687,10 +3688,11 @@ function buildMk(){
 }
 function renderPanel(){
   var sec=curSec(),nTab=sec?sec.querySelectorAll('mark.hl').length:0,seg=sec&&sec.querySelector('.seg.on'),nSeg=seg?seg.querySelectorAll('mark.hl').length:0,nAll=document.querySelectorAll('.section mark.hl').length;
-  var h='<div class="mk-hd"><b>Marker</b><span>'+(HS.erase?'Eraser':HLN[HS.col])+'</span><button type="button" data-a="more" class="'+(HS.more?'on':'')+'" aria-label="Clear options">⋯</button><button type="button" data-a="close" aria-label="Close">✕</button></div><div class="mk-sw">';
+  var h='<div class="mk-hd"><b>Marker</b><span>'+(HS.erase?'Eraser':HS.col?HLN[HS.col]:'Off')+'</span><button type="button" data-a="more" class="'+(HS.more?'on':'')+'" aria-label="Clear options">⋯</button><button type="button" data-a="close" aria-label="Close">✕</button></div><div class="mk-sw">';
   Object.keys(HLC).forEach(function(k){h+='<button type="button" data-a="c:'+k+'" class="mk-c'+(!HS.erase&&HS.col===k?' on':'')+'" style="--c:'+HLC[k]+'" aria-label="'+HLN[k]+'"></button>'});
   h+='<button type="button" data-a="erase" class="mk-e'+(HS.erase?' on':'')+'" aria-label="Eraser">'+ERASER+'</button></div>';
   if(HS.erase)h+='<p class="mk-hint">Tap a mark to remove it, or select text to unmark it.</p>';
+  else if(!HS.col)h+='<p class="mk-hint">Marker is <b>off</b>. Pick a colour to start marking — it stays active after you close this panel. Tap the colour again to turn it off.</p>';
   else h+='<div class="mk-row"><button type="button" class="mk-tg'+(HS.tap?' on':'')+'" data-a="tap"><span>Tap sentence</span><i></i></button><button type="button" class="mk-go" data-a="mark">✔ Mark selection</button></div><p class="mk-hint sm">'+(HS.tap?'Tap a sentence to mark it, tap again to unmark. For exact words: long-press, drag, then press Mark selection.':'Select text, then press Mark selection.')+'</p>';
   if(HS.more){
     h+='<div class="mk-clr">';
@@ -3701,16 +3703,16 @@ function renderPanel(){
 }
 function syncMk(){
   var w=$('mkWrap');if(!w)return;
-  w.classList.toggle('open',HS.on);document.body.classList.toggle('mk-on',HS.on);document.body.classList.toggle('mk-erase',HS.on&&HS.erase);
-  $('mkFab').style.setProperty('--c',HLC[HS.col]);$('mkFab').classList.toggle('on',HS.on);
+  w.classList.toggle('open',HS.on);document.body.classList.toggle('mk-on',act());document.body.classList.toggle('mk-erase',!!HS.erase);
+  $('mkFab').style.setProperty('--c',HS.erase?'#94a3b8':(HS.col?HLC[HS.col]:'transparent'));$('mkFab').classList.toggle('on',act());
   if(HS.on)renderPanel();
-  if(!HS.on){clearTimeout(selT)}
+  if(!act()){clearTimeout(selT)}
 }
 assignKeys();buildMk();(function(){var s=curSec();document.body.classList.toggle('in-learn',!!s&&NOLEARN.indexOf(s.id)<0)})();
 try{restore(JSON.parse(hlRaw()))}catch(e){}
 hlRefresh();syncMk();
 var _ss=window.showSeg;if(_ss)window.showSeg=function(){var r=_ss.apply(this,arguments);hlRefresh();return r};
-window.HL={onTab:function(app){if(app&&HS.on){HS.on=false;syncMk()}else if(HS.on)renderPanel();hlRefresh()}};
+window.HL={onTab:function(app){if(app&&HS.on){HS.on=false;syncMk()}else if(HS.on)renderPanel();else syncMk();hlRefresh()}};
 
 })();
 </script>
